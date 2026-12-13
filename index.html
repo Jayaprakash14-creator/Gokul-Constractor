@@ -148,7 +148,7 @@
     <header class="header">
         <div class="container">
             <a href="#home" class="logo">
-                GOKUL <span>CONSTRACTOR</span>
+                GOKUL <span>CONTRACTOR</span>
             </a>
 
             <nav class="navbar">
@@ -436,18 +436,26 @@
                 <p><strong>Email:</strong> gokulcontractor2026@gmail.com</p>
             </div>
 
-            <div class="map-container">
+            <div class="map-container" style="position:relative;">
                 <iframe
-                    src="https://maps.app.goo.gl/63ZkD5ub4hr64bAC9?g_st=aw"
+                    src="https://www.google.com/maps?q=Gokul+Construction+Builders,+Annanagar,+Kalasapakkam,+Tamil+Nadu+606751&output=embed"
                     width="100%"
                     height="400"
-                    style="border:0;"
-                    allowfullscreen=""
+                    style="border:0; display:block;"
                     loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade">
                 </iframe>
+
+                <!-- Transparent layer: tap anywhere on the map to open Google Maps -->
+                <a href="https://maps.app.goo.gl/63ZkD5ub4hr64bAC9"
+                   target="_blank"
+                   rel="noopener"
+                   aria-label="Open location in Google Maps"
+                   style="position:absolute; inset:0; z-index:2;">
+                </a>
             </div>
 
+            
             <!-- Replace the number in this link -->
             <a class="whatsapp-contact"
                 href="https://wa.me/919524257831"
@@ -481,49 +489,34 @@
 
     <!-- WHATSAPP ENQUIRY SCRIPT -->
     <script>
-        // Replace this with the owner's WhatsApp number.
-        // Use country code + number, without + or spaces.
-        const WHATSAPP_NUMBER = "919524257831";
+    const WHATSAPP_NUMBER = "919524257831";
 
-        document.getElementById("enquiryForm")
-            .addEventListener("submit", function(event) {
+    document.getElementById("enquiryForm")
+        .addEventListener("submit", function (event) {
+            event.preventDefault();
 
-                event.preventDefault();
+            const name = document.getElementById("customerName").value.trim();
+            const phone = document.getElementById("customerPhone").value.trim();
+            const service = document.getElementById("serviceType").value;
+            const message = document.getElementById("projectMessage").value.trim();
 
-                const name =
-                    document.getElementById("customerName").value.trim();
+            const enquiry =
+                "New Contractor Enquiry\n\n" +
+                "Name: " + name + "\n" +
+                "Phone: " + phone + "\n" +
+                "Service: " + service + "\n" +
+                "Project Details: " + message;
 
-                const phone =
-                    document.getElementById("customerPhone").value.trim();
+            const whatsappURL =
+                "https://wa.me/" + WHATSAPP_NUMBER +
+                "?text=" + encodeURIComponent(enquiry);
 
-                const service =
-                    document.getElementById("serviceType").value;
+            window.open(whatsappURL, "_blank");
+        });
 
-                const message =
-                    document.getElementById("projectMessage").value.trim();
-
-                if (WHATSAPP_NUMBER.includes("919524257831")) {
-                    alert("Please add the business WhatsApp number in the HTML first.");
-                    return;
-                }
-
-                const enquiry =
-                    "New Contractor Enquiry\n\n" +
-                    "Name: " + name + "\n" +
-                    "Phone: " + phone + "\n" +
-                    "Service: " + service + "\n" +
-                    "Project Details: " + message;
-
-                const whatsappURL =
-                    "https://wa.me/" + WHATSAPP_NUMBER +
-                    "?text=" + encodeURIComponent(enquiry);
-
-                window.open(whatsappURL, "_blank");
-            });
-
-        document.getElementById("currentYear").textContent =
-            new Date().getFullYear();
-    </script>
+    document.getElementById("currentYear").textContent =
+        new Date().getFullYear();
+</script>
 
     <script src="js/script.js"></script>
 
