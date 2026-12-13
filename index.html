@@ -1,0 +1,532 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gokul Contractor | Building Your Future</title>
+
+    <meta name="description"
+        content="Gokul Contractor provides residential, commercial, industrial and civil construction services. Contact us for your construction requirements.">
+
+    <meta name="keywords"
+        content="Gokul Contractor, construction company, building contractors, residential construction, commercial construction">
+
+    <meta name="author" content="Gokul Contractor">
+
+    <meta name="theme-color" content="#071426">
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Additional styles for video hero and gallery -->
+    <style>
+        .hero {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .hero-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(4, 15, 30, 0.92),
+                rgba(4, 15, 30, 0.65),
+                rgba(4, 15, 30, 0.35)
+            );
+            z-index: -1;
+        }
+
+        .project-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-top: 35px;
+        }
+
+        .gallery-item {
+            overflow: hidden;
+            border-radius: 12px;
+            background: #12243a;
+            border: 1px solid rgba(212, 170, 85, 0.25);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.06);
+        }
+
+        .gallery-caption {
+            padding: 18px;
+            color: #ffffff;
+        }
+
+        .gallery-caption h3 {
+            color: #d4aa55;
+            margin-bottom: 6px;
+        }
+
+        .enquiry-form {
+            max-width: 700px;
+            margin: 30px auto 0;
+            display: grid;
+            gap: 15px;
+        }
+
+        .enquiry-form input,
+        .enquiry-form select,
+        .enquiry-form textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(212, 170, 85, 0.4);
+            border-radius: 6px;
+            background: #12243a;
+            color: #ffffff;
+            font: inherit;
+        }
+
+        .enquiry-form input::placeholder,
+        .enquiry-form textarea::placeholder {
+            color: #b8c1cc;
+        }
+
+        .enquiry-form textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .whatsapp-contact {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 13px 25px;
+            border-radius: 6px;
+            background: #25D366;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .whatsapp-contact:hover {
+            background: #1eae54;
+        }
+
+        .contact-details {
+            margin-top: 25px;
+            line-height: 2;
+        }
+
+        @media (max-width: 600px) {
+            .gallery-item img {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="container">
+            <a href="#home" class="logo">
+                GOKUL <span>CONSTRACTOR</span>
+            </a>
+
+            <nav class="navbar">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#services">Services</a>
+                <a href="#projects">Projects</a>
+                <a href="#contact">Contact</a>
+            </nav>
+
+            <a href="#enquiry" class="btn">Get a Quote</a>
+        </div>
+    </header>
+
+
+    <!-- HERO SECTION WITH VIDEO BACKGROUND -->
+    <section class="hero" id="home">
+
+        <video class="hero-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            poster="assets/images/construction-poster.jpg">
+
+            <source src="assets/videos/construction-bg.mp4"
+                type="video/mp4">
+
+            Your browser does not support HTML video.
+        </video>
+
+        <div class="container hero-content">
+
+            <p class="hero-tagline">
+                BUILDING TRUST. CREATING FUTURES.
+            </p>
+
+            <h1>
+                We Build Your <span>Dreams</span>
+            </h1>
+
+            <p>
+                From foundations to finishing, we deliver construction
+                solutions with quality, commitment and attention to detail.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#projects" class="btn">Explore Projects</a>
+                <a href="#enquiry" class="btn btn-outline">Contact Us</a>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- ABOUT SECTION -->
+    <section class="about section" id="about">
+        <div class="container">
+
+            <div class="section-heading">
+                <p>WHO WE ARE</p>
+                <h2>About Gokul Contractor</h2>
+            </div>
+
+            <div class="about-content">
+                <p>
+                    Gokul Contractor is committed to providing construction
+                    solutions for residential, commercial and industrial
+                    requirements.
+                </p>
+
+                <p>
+                    Our focus is on quality workmanship, careful planning,
+                    reliable execution and customer satisfaction.
+                    We aim to turn your construction ideas into reality.
+                </p>
+
+                <a href="#enquiry" class="btn">Discuss Your Project</a>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- SERVICES SECTION -->
+    <section class="services section" id="services">
+        <div class="container">
+
+            <div class="section-heading">
+                <p>WHAT WE DO</p>
+                <h2>Our Construction Services</h2>
+                <span>
+                    Construction solutions for different project requirements.
+                </span>
+            </div>
+
+            <div class="services-grid">
+
+                <div class="service-card">
+                    <h3>Residential Construction</h3>
+                    <p>
+                        Construction services for houses, villas and
+                        residential buildings.
+                    </p>
+                </div>
+
+                <div class="service-card">
+                    <h3>Commercial Construction</h3>
+                    <p>
+                        Building solutions for offices, shops and
+                        commercial properties.
+                    </p>
+                </div>
+
+                <div class="service-card">
+                    <h3>Industrial Construction</h3>
+                    <p>
+                        Construction solutions for industrial and
+                        infrastructure requirements.
+                    </p>
+                </div>
+
+                <div class="service-card">
+                    <h3>Civil Engineering</h3>
+                    <p>
+                        Civil construction, structural work and
+                        related engineering services.
+                    </p>
+                </div>
+
+                <div class="service-card">
+                    <h3>Renovation</h3>
+                    <p>
+                        Renovation and improvement work for existing
+                        residential and commercial spaces.
+                    </p>
+                </div>
+
+                <div class="service-card">
+                    <h3>Interior Works</h3>
+                    <p>
+                        Interior finishing and space improvement
+                        solutions.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- PROJECT GALLERY -->
+    <section class="projects section" id="projects">
+        <div class="container">
+
+            <div class="section-heading">
+                <p>OUR WORK</p>
+                <h2>Featured Projects</h2>
+                <span>
+                    A look at our construction work and project developments.
+                </span>
+            </div>
+
+            <div class="project-gallery">
+
+                <div class="gallery-item">
+                    <img src="assets/images/project-1.jpg"
+                        alt="Residential construction project"
+                        loading="lazy">
+                    <div class="gallery-caption">
+                        <h3>Residential Project</h3>
+                        <p>Residential construction</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item">
+                    <img src="assets/images/project-2.jpg"
+                        alt="Commercial building project"
+                        loading="lazy">
+                    <div class="gallery-caption">
+                        <h3>Commercial Project</h3>
+                        <p>Commercial building work</p>
+                    </div>
+                </div>
+
+                <div class="gallery-item">
+                    <img src="assets/images/project-3.jpg"
+                        alt="Building construction work"
+                        loading="lazy">
+                    <div class="gallery-caption">
+                        <h3>Construction Work</h3>
+                        <p>Building development</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- ENQUIRY SECTION -->
+    <section class="contact section" id="enquiry">
+        <div class="container">
+
+            <div class="section-heading">
+                <p>START YOUR PROJECT</p>
+                <h2>Request a Construction Quote</h2>
+                <span>
+                    Tell us about your requirements. We will be happy
+                    to discuss your project.
+                </span>
+            </div>
+
+            <form class="enquiry-form" id="enquiryForm">
+
+                <input
+                    type="text"
+                    id="customerName"
+                    placeholder="Your Name"
+                    required>
+
+                <input
+                    type="tel"
+                    id="customerPhone"
+                    placeholder="Your Phone Number"
+                    required>
+
+                <select id="serviceType" required>
+                    <option value="">Select Construction Service</option>
+                    <option value="Residential Construction">
+                        Residential Construction
+                    </option>
+                    <option value="Commercial Construction">
+                        Commercial Construction
+                    </option>
+                    <option value="Industrial Construction">
+                        Industrial Construction
+                    </option>
+                    <option value="Civil Engineering">
+                        Civil Engineering
+                    </option>
+                    <option value="Renovation">
+                        Renovation
+                    </option>
+                    <option value="Interior Works">
+                        Interior Works
+                    </option>
+                    <option value="Other">
+                        Other
+                    </option>
+                </select>
+
+                <textarea
+                    id="projectMessage"
+                    placeholder="Describe your project requirements..."
+                    required></textarea>
+
+                <button type="submit" class="btn">
+                    Send Enquiry on WhatsApp
+                </button>
+
+            </form>
+
+        </div>
+    </section>
+
+
+    <!-- CONTACT SECTION -->
+    <section class="contact section" id="contact">
+        <div class="container">
+
+            <div class="section-heading">
+                <p>GET IN TOUCH</p>
+                <h2>Contact Gokul Contractor</h2>
+            </div>
+
+            <div class="contact-details">
+                <p><strong>Company:</strong> Gokul Contractor</p>
+                <p><strong>Office:</strong> No.234 main road, Kalasapakkam<br>
+                    Near BDO office kalasapakkam<br>
+                    Tiruvannamalai District<br>
+                    Tamil Nadu - 606751</p>
+                <p><strong>Phone:</strong> 9524257831</p>
+                <p><strong>Email:</strong> gokulcontractor2026@gmail.com</p>
+            </div>
+
+            <div class="map-container">
+                <iframe
+                    src=https://maps.app.goo.gl/63ZkD5ub4hr64bAC9?g_st=aw
+                    width="100%"
+                    height="400"
+                    style="border:0;"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+
+            <!-- Replace the number in this link -->
+            <a class="whatsapp-contact"
+                href="https://wa.me/919524257831"
+                target="_blank"
+                rel="noopener">
+                Chat with Us on WhatsApp
+            </a>
+
+        </div>
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+
+            <h3>GOKUL <span>CONTRACTOR</span></h3>
+
+            <p>
+                Building trust through quality construction.
+            </p>
+
+            <p>
+                © <span id="currentYear"></span> Gokul Contractor.
+                All Rights Reserved.
+            </p>
+
+        </div>
+    </footer>
+
+
+    <!-- WHATSAPP ENQUIRY SCRIPT -->
+    <script>
+        // Replace this with the owner's WhatsApp number.
+        // Use country code + number, without + or spaces.
+        const WHATSAPP_NUMBER = "919524257831";
+
+        document.getElementById("enquiryForm")
+            .addEventListener("submit", function(event) {
+
+                event.preventDefault();
+
+                const name =
+                    document.getElementById("customerName").value.trim();
+
+                const phone =
+                    document.getElementById("customerPhone").value.trim();
+
+                const service =
+                    document.getElementById("serviceType").value;
+
+                const message =
+                    document.getElementById("projectMessage").value.trim();
+
+                if (WHATSAPP_NUMBER.includes("919524257831")) {
+                    alert("Please add the business WhatsApp number in the HTML first.");
+                    return;
+                }
+
+                const enquiry =
+                    "New Contractor Enquiry\n\n" +
+                    "Name: " + name + "\n" +
+                    "Phone: " + phone + "\n" +
+                    "Service: " + service + "\n" +
+                    "Project Details: " + message;
+
+                const whatsappURL =
+                    "https://wa.me/" + WHATSAPP_NUMBER +
+                    "?text=" + encodeURIComponent(enquiry);
+
+                window.open(whatsappURL, "_blank");
+            });
+
+        document.getElementById("currentYear").textContent =
+            new Date().getFullYear();
+    </script>
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>
+```
