@@ -139,6 +139,39 @@
                 height: 200px;
             }
         }
+
+        .hero .hero-content {
+    margin-left: auto;
+    margin-right: 0;
+    max-width: 560px;
+    text-align: right;
+}
+
+.hero .hero-buttons {
+    justify-content: flex-end;
+}
+
+.hero::before {
+    background: linear-gradient(
+        270deg,
+        rgba(4, 15, 30, 0.92),
+        rgba(4, 15, 30, 0.65),
+        rgba(4, 15, 30, 0.2)
+    );
+}
+
+@media (max-width: 768px) {
+    .hero .hero-content {
+        margin: 0 auto;
+        max-width: 100%;
+        text-align: center;
+    }
+
+    .hero .hero-buttons {
+        justify-content: center;
+        align-items: center;
+    }
+}
     </style>
 </head>
 
