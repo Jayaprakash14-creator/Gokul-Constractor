@@ -37,8 +37,8 @@
     try {
       await signInWithEmailAndPassword(auth, email.value, password.value);
       window.location.href = "admin.html";
-    } catch {
-      message.textContent = "Could not log in. Check your email and password.";
+        } catch (err) {
+      message.textContent = "Could not log in: " + err.code;
     }
   });
 
