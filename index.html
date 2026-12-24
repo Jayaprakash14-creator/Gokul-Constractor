@@ -553,6 +553,36 @@
 
     <script src="js/script.js"></script>
 
+<script type="module">
+  import { app } from "./firebase-config.js";
+  import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const gallery = document.querySelector(".project-gallery");
+  const add = (tag, parent, text) => {
+    const el = parent.appendChild(document.createElement(tag));
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  const snap = await getDocs(query(collection(getFirestore(app), "projects"), orderBy("created", "desc")));
+  const cards = document.createDocumentFragment();
+  snap.forEach(doc => {
+    const p = doc.data();
+    const card = add("div", cards);
+    card.className = "gallery-item";
+    p.photos.forEach(src => {
+      const img = add("img", card);
+      img.src = src;
+      img.alt = p.name;
+    });
+    const caption = add("div", card);
+    caption.className = "gallery-caption";
+    add("h3", caption, p.name);
+    add("p", caption, p.description);
+    add("p", caption, "Location: " + p.location);
+  });
+  gallery.prepend(cards);
+</script>
 </body>
 </html>
 ```
