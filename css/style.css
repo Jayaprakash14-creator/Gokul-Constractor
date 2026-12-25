@@ -33,7 +33,7 @@ body {
 
 .header {
     min-height: 85px;
-    padding: 0 7%;
+    padding: 0 170px 0 7%;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -128,6 +128,31 @@ nav a:hover::after {
 .secondary-btn:hover {
     background: white;
     color: var(--dark);
+}
+
+.admin-login-btn {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    z-index: 1001;
+    background: var(--gold);
+    color: var(--dark);
+    padding: 10px 20px;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    display: inline-block;
+    transition: .3s;
+}
+
+.admin-login-btn:hover {
+    background: transparent;
+    color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(233,173,69,.2);
 }
 
 /* HERO SECTION */
@@ -345,7 +370,7 @@ footer h3 {
 @media (max-width: 1000px) {
 
     .header {
-        padding: 20px 5%;
+        padding: 20px 170px 20px 5%;
         flex-wrap: wrap;
         gap: 20px;
     }
@@ -363,6 +388,7 @@ footer h3 {
 
     .header {
         justify-content: center;
+        padding: 56px 5% 20px;
     }
 
     .logo {
@@ -377,6 +403,13 @@ footer h3 {
 
     .nav-btn {
         display: none;
+    }
+
+    .admin-login-btn {
+        top: 12px;
+        right: 12px;
+        padding: 8px 14px;
+        font-size: 12px;
     }
 
     .hero {
