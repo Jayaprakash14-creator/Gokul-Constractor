@@ -172,10 +172,16 @@
         align-items: center;
     }
 }
+        .header, .header .container, .navbar { border: none !important; box-shadow: none !important; }
+        @media (min-width: 769px) {
+            .header .navbar { display: flex; align-items: center; gap: 24px; width: auto; padding: 10px 28px; border-radius: 50px; border: 1px solid #d4aa55 !important; background: rgba(18, 36, 58, 0.9); }
+        }
     </style>
 </head>
 
 <body>
+
+    <a href="login.html" style="position:absolute; top:10px; right:10px; z-index:1001; background:#d4aa55; color:#071426; padding:7px 14px; border-radius:6px; font-weight:700; font-size:14px; text-decoration:none;">Admin Login</a>
 
     <!-- HEADER -->
     <header class="header">
@@ -190,13 +196,11 @@
                 <a href="#services">Services</a>
                 <a href="#projects">Projects</a>
                 <a href="#contact">Contact</a>
-                <a href="login.html" style="display:inline-block; background:#d4aa55; color:#071426; padding:10px 20px; border-radius:6px; font-weight:700;">Admin Login</a>
             </nav>
 
             <a href="#enquiry" class="btn">Get a Quote</a>
         </div>
 
-        <a href="login.html" class="admin-login-btn">Admin Login</a>
     </header>
 
 
@@ -518,7 +522,6 @@
                 © <span id="currentYear"></span> Gokul Contractor.
                 All Rights Reserved.
             </p>
-            <p><a href="login.html" style="color:#d4aa55;">Admin Login</a></p>
 
         </div>
     </footer>
