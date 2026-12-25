@@ -615,7 +615,16 @@
     caption.className = "gallery-caption";
     add("h3", caption, p.name);
     add("p", caption, p.description);
-    add("p", caption, "Location: " + p.location);
+    const place = String(p.location || "");
+    const url = place.match(/https?:\/\/\S+/i)?.[0];
+    const line = add("p", caption, "Location: " + (url ? place.replace(url, "").trim() + " " : place));
+    if (url) {
+      const link = add("a", line, "View on map");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.style.color = "#d4aa55";
+    }
   });
   gallery.prepend(cards);
 </script>
