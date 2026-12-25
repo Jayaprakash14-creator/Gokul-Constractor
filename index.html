@@ -196,6 +196,8 @@
 
 <body>
 
+    <a href="login.html" style="position:absolute; top:10px; right:10px; z-index:1001; background:#d4aa55; color:#071426; padding:7px 14px; border-radius:6px; font-weight:700; font-size:14px; text-decoration:none;">Admin Login</a>
+
 
     <!-- HEADER -->
     <header class="header">
@@ -544,8 +546,6 @@
                 All Rights Reserved.
             </p>
 
-            <p><a href="login.html" style="color:inherit; opacity:.6; font-size:13px;">Admin Login</a></p>
-
         </div>
     </footer>
 
@@ -620,5 +620,14 @@
   gallery.prepend(cards);
 </script>
 <script src="gallery-zoom.js"></script>
+<script>
+  // Keep only the first Admin Login link
+  window.addEventListener("load", () => {
+    [...document.querySelectorAll("a")]
+      .filter(a => a.textContent.trim() === "Admin Login")
+      .slice(1)
+      .forEach(a => a.remove());
+  });
+</script>
 </body>
 </html>
