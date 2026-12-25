@@ -174,7 +174,8 @@
 }
         .header, .header .container, .navbar { border: none !important; box-shadow: none !important; }
         @media (min-width: 769px) {
-            .header .navbar { display: flex; align-items: center; gap: 24px; width: auto; padding: 10px 28px; border-radius: 50px; border: 1px solid #d4aa55 !important; background: rgba(18, 36, 58, 0.9); }
+            .header .navbar { display: flex; align-items: center; gap: 12px; width: auto; }
+            .header .navbar a { padding: 8px 18px; border-radius: 50px; border: 1px solid #d4aa55 !important; background: rgba(18, 36, 58, 0.9); }
         }
     </style>
 </head>
@@ -591,6 +592,14 @@
   gallery.prepend(cards);
 </script>
 <script src="gallery-zoom.js"></script>
+<script>
+  // Keep only the first Admin Login link
+  window.addEventListener("load", () => {
+    [...document.querySelectorAll("a")]
+      .filter(a => a.textContent.trim() === "Admin Login")
+      .slice(1)
+      .forEach(a => a.remove());
+  });
+</script>
 </body>
 </html>
-```
