@@ -626,6 +626,10 @@
     caption.className = "gallery-caption";
     add("h3", caption, p.name);
   });
+  // Once the original projects are in the database, drop the fixed copies from the page
+  if (snap.docs.some(d => d.id.startsWith("sample-"))) {
+    gallery.querySelectorAll("div.gallery-item").forEach(el => el.remove());
+  }
   gallery.prepend(cards);
 </script>
 <script src="gallery-zoom.js"></script>
