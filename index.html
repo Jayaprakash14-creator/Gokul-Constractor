@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+    // Open and refresh the home page at the top. Menu links from other pages still jump to their section.
+    (() => {
+        history.scrollRestoration = "manual";
+        const reload = performance.getEntriesByType("navigation")[0]?.type === "reload";
+        const fromSite = document.referrer.startsWith(location.origin + "/");
+        if (location.hash && !reload && fromSite) return;
+        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+        let touched = false;
+        ["pointerdown", "wheel", "touchstart", "keydown"].forEach(t =>
+            addEventListener(t, () => touched = true, { once: true, passive: true }));
+        const top = () => { if (!touched) scrollTo({ top: 0, behavior: "instant" }); };
+        addEventListener("load", () => { top(); setTimeout(top, 400); setTimeout(top, 1200); });
+    })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
