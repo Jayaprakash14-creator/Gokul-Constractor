@@ -234,7 +234,8 @@
       $("message").textContent = updating ? "Project updated." : "Project saved.";
       showList();
     } catch (err) {
-      $("message").textContent = "Could not save: " + err.message;
+      $("message").textContent = "Could not save: " + err.message +
+        (err.code === "permission-denied" ? ` Logged in as ${auth.currentUser?.email}, UID: ${auth.currentUser?.uid}` : "");
     }
     $("save").disabled = false;
   });
