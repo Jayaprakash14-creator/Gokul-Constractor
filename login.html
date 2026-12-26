@@ -31,13 +31,20 @@
 
   const auth = getAuth(app);
 
+  // Never show an old email, password or message when this page is reopened
+  window.addEventListener("pageshow", () => {
+    document.getElementById("login").reset();
+    document.getElementById("message").textContent = "";
+  });
+
   document.getElementById("login").addEventListener("submit", async (e) => {
     e.preventDefault();
     const message = document.getElementById("message");
     message.textContent = "Checking...";
     try {
       await signInWithEmailAndPassword(auth, email.value, password.value);
-      window.location.href = "admin.html";
+      document.getElementById("login").reset();
+      window.location.replace("admin.html"); // Back will skip the login page
         } catch (err) {
       message.textContent = "Could not log in: " + err.code;
     }
