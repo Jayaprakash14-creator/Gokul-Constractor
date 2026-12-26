@@ -191,6 +191,10 @@
         .quick-contact { position: fixed; right: 16px; bottom: 16px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
         .quick-contact a { padding: 12px 18px; border-radius: 50px; font-weight: 700; text-align: center; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
         .footer { padding-bottom: 120px; }
+        .hero .hero-content { margin: 0 auto; max-width: 900px; text-align: center; }
+        .hero .hero-buttons { justify-content: center; }
+        .hero p b { color: #d4aa55; }
+        .hero::before { background: linear-gradient(rgba(4,15,30,.55), rgba(4,15,30,.85)); }
     </style>
 </head>
 
@@ -203,18 +207,18 @@
     <header class="header">
         <div class="container">
             <a href="#home" class="logo">
-                GOKUL <span>CONTRACTOR</span>
+                ⌂ GOKUL <span>CONTRACTOR</span>
             </a>
 
             <nav class="navbar">
                 <a href="#home">Home</a>
-                <a href="#about">About</a>
+                <a href="projects.html">Projects</a>
                 <a href="#services">Services</a>
-                <a href="#projects">Projects</a>
+                <a href="#about">About</a>
                 <a href="#contact">Contact</a>
             </nav>
 
-            <a href="#enquiry" class="btn">Get a Quote</a>
+            <a href="#enquiry" class="btn">Enquiry</a>
         </div>
 
     </header>
@@ -243,17 +247,13 @@
             </p>
 
             <h1>
-                We Build Your <span>Dreams</span>
+                Building Your <span>Dreams</span><br>With Excellence
             </h1>
 
-            <p>
-                From foundations to finishing, we deliver construction
-                solutions with quality, commitment and attention to detail.
-            </p>
+            <p>Residential &nbsp;<b>•</b>&nbsp; Commercial &nbsp;<b>•</b>&nbsp; Industrial</p>
 
             <div class="hero-buttons">
-                <a href="#projects" class="btn">Explore Projects</a>
-                <a href="#enquiry" class="btn btn-outline">Contact Us</a>
+                <a href="projects.html" class="btn btn-outline">Explore Projects →</a>
             </div>
 
         </div>
@@ -633,6 +633,7 @@
   gallery.prepend(cards);
 </script>
 <script src="gallery-zoom.js"></script>
+<script src="transition.js"></script>
 <script>
   // Keep only the first Admin Login link
   window.addEventListener("load", () => {
