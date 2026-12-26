@@ -48,7 +48,7 @@
     if (view.open) return;
     const photo = document.elementsFromPoint(e.clientX, e.clientY)
       .find(el => el.tagName === "IMG" && gallery.contains(el));
-    if (!photo) return;
+    if (!photo || photo.closest("a")) return; // linked cards open their own page
     photos = [...photo.closest(".gallery-item").querySelectorAll("img")];
     view.showModal();
     show(photos.indexOf(photo));
