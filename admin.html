@@ -29,8 +29,10 @@
   li .delete { margin-left: auto; border-color: #ff8a80; color: #ff8a80; }
   li div { flex: 1 1 100%; }
   li div img { width: calc(50% - 4px); height: 130px; object-fit: cover; margin: 2px; border-radius: 6px; }
-  #current { display: flex; flex-wrap: wrap; gap: 10px; }
-  #current:empty { display: none; }
+  #box { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px; border: 1px dashed #d4aa55; border-radius: 8px; }
+  #current { display: contents; }
+  #add { display: grid; place-items: center; width: calc(50% - 5px); height: 130px; border-radius: 8px; background: #0b1b30; color: #d4aa55; cursor: pointer; }
+  #add[hidden] { display: none; }
   #current span { position: relative; width: calc(50% - 5px); }
   #current img { display: block; width: 100%; height: 130px; object-fit: cover; border-radius: 8px; }
   #current button { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid #fff; background: #c81e2b; color: #fff; line-height: 1; }
@@ -44,8 +46,11 @@
     <input id="pname" placeholder="Project name" required>
     <input id="plocation" placeholder="Project location">
     <textarea id="pdesc" placeholder="Project description" rows="4" required></textarea>
-    <div id="current"></div>
-    <label>Photos (up to 4) <input id="photos" type="file" accept="image/*" multiple required></label>
+    <div>Photos (up to 4)</div>
+    <div id="box">
+      <div id="current"></div>
+      <label id="add">+ Add photos<input id="photos" type="file" accept="image/*" multiple hidden></label>
+    </div>
     <button id="save">Save project</button>
     <button type="button" id="cancel" hidden>Cancel editing</button>
   </form>
@@ -78,13 +83,14 @@
   }
 
   let editing = null;
-  let kept = []; // photos already saved that will stay
+  let kept = []; // the photos shown in the box
   function showPhotos() {
+    $("add").hidden = kept.length >= 4;
     $("current").replaceChildren(...kept.map((src, i) => {
       const box = document.createElement("span");
       const img = box.appendChild(document.createElement("img"));
       img.src = src;
-      img.alt = "Saved photo " + (i + 1);
+      img.alt = "Photo " + (i + 1);
       const x = box.appendChild(document.createElement("button"));
       x.type = "button";
       x.textContent = "✕";
@@ -92,7 +98,7 @@
       x.onclick = () => {
         kept.splice(i, 1);
         showPhotos();
-        $("message").textContent = "Photo removed. Tap Update project to keep this change.";
+        $("message").textContent = editing ? "Photo removed. Tap Update project to keep this change." : "Photo removed.";
       };
       return box;
     }));
@@ -102,13 +108,33 @@
     kept = [...photos];
     showPhotos();
     $("form").reset();
-    $("photos").required = !ref;
     $("title").textContent = ref ? "Edit project" : "New project";
     $("save").textContent = ref ? "Update project" : "Save project";
     $("cancel").hidden = !ref;
     $("message").textContent = "";
   }
   $("cancel").onclick = () => setEditing(null);
+
+  // Show newly chosen photos in the box straight away
+  $("photos").onchange = async e => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    const room = 4 - kept.length;
+    const target = kept;
+    $("save").disabled = true;
+    $("message").textContent = "Adding photos...";
+    try {
+      const added = await Promise.all(files.slice(0, room).map(shrink));
+      if (target === kept) { // the form was not switched meanwhile
+        kept.push(...added);
+        showPhotos();
+        $("message").textContent = files.length > room ? "Only 4 photos are allowed, so the extra ones were left out." : "";
+      }
+    } catch {
+      $("message").textContent = "Could not open that photo. Try a JPG or PNG.";
+    }
+    $("save").disabled = false;
+  };
 
   async function showList() {
     const snap = await getDocs(query(projects, orderBy("created", "desc")));
@@ -139,7 +165,7 @@
         $("pname").value = p.name;
         $("plocation").value = p.location;
         $("pdesc").value = p.description;
-        $("message").textContent = "Change the details, then tap Update project. Tap ✕ to remove a photo, or choose new photos to add.";
+        $("message").textContent = "Change the details, then tap Update project. Tap ✕ to remove a photo, or Add photos for more.";
         $("title").scrollIntoView();
       };
       del.onclick = async () => {
@@ -187,9 +213,7 @@
 
   $("form").addEventListener("submit", async e => {
     e.preventDefault();
-    const files = [...$("photos").files];
-    if (kept.length + files.length > 4) return $("message").textContent = "A project can have up to 4 photos. Remove one or choose fewer.";
-    if (!kept.length && !files.length) return $("message").textContent = "Add at least one photo.";
+    if (!kept.length) return $("message").textContent = "Add at least one photo.";
     $("save").disabled = true;
     $("message").textContent = "Saving...";
     try {
@@ -198,7 +222,7 @@
         location: $("plocation").value.trim(),
         description: $("pdesc").value.trim()
       };
-      data.photos = [...kept, ...await Promise.all(files.map(shrink))];
+      data.photos = [...kept];
       const updating = editing;
       if (updating) await updateDoc(updating, data);
       else await addDoc(projects, { ...data, created: serverTimestamp() });
