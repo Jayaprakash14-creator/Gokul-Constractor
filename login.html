@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+  // Refreshing the login page goes back to the home page
+  if (performance.getEntriesByType("navigation")[0]?.type === "reload") location.replace("index.html");
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in</title>
@@ -21,7 +25,14 @@
   <label for="email">Email</label>
   <input id="email" type="email" autocomplete="off" required>
   <label for="password">Password</label>
-  <input id="password" type="password" autocomplete="off" required>
+  <div style="position:relative">
+    <input style="width:100%; box-sizing:border-box; padding-right:48px" id="password" type="password" autocomplete="off" required>
+    <button type="button" id="show" aria-label="Show password" aria-pressed="false" style="position:absolute; right:4px; top:50%; transform:translateY(-50%); background:none; padding:6px 8px; color:#d4aa55; line-height:0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16"/>
+      </svg>
+    </button>
+  </div>
   <button>Log in</button>
   <button type="button" id="reset">Forgot password?</button>
   <p id="message" role="alert"></p>
@@ -37,6 +48,24 @@
     box.autocapitalize = "off";
     box.spellcheck = false;
   }
+</script>
+
+<script>
+  // The eye button shows or hides the password (crossed eye means hidden)
+  (() => {
+    const box = document.getElementById("password");
+    const eye = document.getElementById("show");
+    let visible = false;
+    const update = () => {
+      if (CSS.supports("-webkit-text-security", "disc")) box.style.webkitTextSecurity = visible ? "none" : "disc";
+      else box.type = visible ? "text" : "password";
+      document.getElementById("slash").style.display = visible ? "none" : "";
+      eye.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+      eye.setAttribute("aria-pressed", visible);
+    };
+    eye.addEventListener("click", () => { visible = !visible; update(); });
+    window.addEventListener("pageshow", () => { visible = false; update(); });
+  })();
 </script>
 
 <script type="module">
