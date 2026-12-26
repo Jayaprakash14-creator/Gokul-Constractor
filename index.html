@@ -599,12 +599,22 @@
     return el;
   };
 
-  const snap = await getDocs(query(collection(getFirestore(app), "projects"), orderBy("created", "desc")));
+  const note = document.createElement("p");
+  note.style.cssText = "text-align:center;color:#d4aa55;margin-top:20px";
+  gallery.before(note);
+  note.textContent = "Loading projects...";
+  const snap = await getDocs(query(collection(getFirestore(app), "projects"), orderBy("created", "desc"))).catch(err => {
+    note.textContent = "Could not load projects: " + err.message;
+    throw err;
+  });
+  note.textContent = snap.empty ? "No uploaded projects found." : "Uploaded projects: " + snap.size;
   const cards = document.createDocumentFragment();
   snap.forEach(doc => {
     const p = doc.data();
     const card = add("div", cards);
     card.className = "gallery-item";
+    // Keep uploaded cards visible even if page animations would hide them
+    card.style.cssText = "display:block !important; opacity:1 !important; visibility:visible !important; transform:none !important";
     (p.photos || []).forEach(src => {
       const img = add("img", card);
       img.src = src;
@@ -615,15 +625,16 @@
     caption.className = "gallery-caption";
     add("h3", caption, p.name);
     add("p", caption, p.description);
-    const place = String(p.location || "");
+    const place = String(p.location || "").trim();
     const url = place.match(/https?:\/\/\S+/i)?.[0];
-    const line = add("p", caption, "Location: " + (url ? place.replace(url, "").trim() + " " : place));
-    if (url) {
-      const link = add("a", line, "View on map");
-      link.href = url;
+    const name = (url ? place.replace(url, "") : place).trim();
+    if (name) add("p", caption, "Location: " + name);
+    if (place) {
+      const link = add("a", caption, "View Location");
+      link.href = url || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place);
       link.target = "_blank";
       link.rel = "noopener";
-      link.style.color = "#d4aa55";
+      link.style.cssText = "display:inline-block;margin-top:12px;padding:10px 18px;border-radius:50px;background:#d4aa55;color:#071426;font-weight:700;text-decoration:none";
     }
   });
   gallery.prepend(cards);
