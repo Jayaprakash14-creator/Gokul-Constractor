@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project | Gokul Contractor</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px; background: #071426; color: #fff; font-family: system-ui, sans-serif; line-height: 1.6; }
+  main { max-width: 800px; margin: auto; }
+  a { color: #d4aa55; }
+  h1 { color: #d4aa55; line-height: 1.25; }
+  .text { white-space: pre-line; overflow-wrap: anywhere; }
+  .gallery-item { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .gallery-item img { width: 100%; height: 260px; object-fit: cover; border-radius: 10px; cursor: zoom-in; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 50px; background: #d4aa55; color: #071426; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html#projects">← Back to projects</a>
+  <h1 id="name">Loading...</h1>
+  <div class="project-gallery"><div class="gallery-item" id="photos"></div></div>
+  <p class="text" id="desc"></p>
+  <p class="text" id="location"></p>
+  <a class="btn" id="map" target="_blank" rel="noopener" hidden>View Location</a>
+</main>
+
+<script type="module">
+  import { app } from "./firebase-config.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const $ = id => document.getElementById(id);
+  const id = new URLSearchParams(location.search).get("id");
+
+  try {
+    const snap = id && await getDoc(doc(getFirestore(app), "projects", id));
+    if (!snap || !snap.exists()) {
+      $("name").textContent = "Project not found";
+    } else {
+      const p = snap.data();
+      document.title = p.name + " | Gokul Contractor";
+      $("name").textContent = p.name;
+      (p.photos || []).forEach(src => {
+        const img = $("photos").appendChild(document.createElement("img"));
+        img.src = src;
+        img.alt = p.name;
+      });
+      $("desc").textContent = p.description || "";
+
+      const place = String(p.location || "").trim();
+      const url = place.match(/https?:\/\/\S+/i)?.[0];
+      const label = (url ? place.replace(url, "") : place).trim();
+      if (label) $("location").textContent = "Location: " + label;
+      if (place) {
+        $("map").href = url || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place);
+        $("map").hidden = false;
+      }
+    }
+  } catch (err) {
+    $("name").textContent = "Could not load this project";
+    $("desc").textContent = err.message;
+  }
+</script>
+<script src="gallery-zoom.js"></script>
+</body>
+</html>
