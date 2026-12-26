@@ -23,20 +23,25 @@
   #save:disabled { opacity: .6; cursor: wait; }
   #logout { display: block; margin-left: auto; padding: 8px 16px; }
   ul { list-style: none; padding: 0; }
-  li { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: #0b1b30; overflow-wrap: anywhere; }
-  li button { flex-shrink: 0; padding: 6px 14px; border-color: #ff8a80; color: #ff8a80; }
+  li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: #0b1b30; overflow-wrap: anywhere; }
+  li span { flex: 1 1 100%; }
+  li button { padding: 6px 14px; }
+  li .delete { margin-left: auto; border-color: #ff8a80; color: #ff8a80; }
+  li div { flex: 1 1 100%; }
+  li div img { width: calc(50% - 4px); height: 130px; object-fit: cover; margin: 2px; border-radius: 6px; }
 </style>
 </head>
 <body>
 <main hidden>
   <button id="logout">Log out</button>
-  <h1>New project</h1>
+  <h1 id="title">New project</h1>
   <form id="form">
     <input id="pname" placeholder="Project name" required>
     <input id="plocation" placeholder="Project location" required>
     <textarea id="pdesc" placeholder="Project description" rows="4" required></textarea>
     <label>Photos (up to 4) <input id="photos" type="file" accept="image/*" multiple required></label>
     <button id="save">Save project</button>
+    <button type="button" id="cancel" hidden>Cancel editing</button>
   </form>
   <p id="message" role="status"></p>
   <h2>Your projects</h2>
@@ -46,7 +51,7 @@
 <script type="module">
   import { app } from "./firebase-config.js";
   import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, collection, addDoc, getDocs, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, updateDoc, getDocs, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const auth = getAuth(app);
   const projects = collection(getFirestore(app), "projects");
@@ -65,15 +70,54 @@
     return data;
   }
 
+  let editing = null;
+  function setEditing(ref) {
+    editing = ref;
+    $("form").reset();
+    $("photos").required = !ref;
+    $("title").textContent = ref ? "Edit project" : "New project";
+    $("save").textContent = ref ? "Update project" : "Save project";
+    $("cancel").hidden = !ref;
+    $("message").textContent = "";
+  }
+  $("cancel").onclick = () => setEditing(null);
+
   async function showList() {
     const snap = await getDocs(query(projects, orderBy("created", "desc")));
     $("list").replaceChildren(...snap.docs.map(d => {
       const li = document.createElement("li");
-      li.textContent = d.data().name + " – " + d.data().location + " ";
-      const del = li.appendChild(document.createElement("button"));
-      del.textContent = "Delete";
+      const p = d.data();
+      const add = (tag, parent, text) => {
+        const el = parent.appendChild(document.createElement(tag));
+        if (text) el.textContent = text;
+        return el;
+      };
+      add("span", li, p.name + " – " + p.location);
+      const view = add("button", li, "View");
+      const edit = add("button", li, "Edit");
+      const del = add("button", li, "Delete");
+      del.className = "delete";
+      const details = add("div", li);
+      details.hidden = true;
+      add("p", details, p.description);
+      (p.photos || []).forEach(src => { const img = add("img", details); img.src = src; img.alt = p.name; });
+      view.onclick = () => {
+        details.hidden = !details.hidden;
+        view.textContent = details.hidden ? "View" : "Close";
+      };
+      edit.onclick = () => {
+        setEditing(d.ref);
+        $("pname").value = p.name;
+        $("plocation").value = p.location;
+        $("pdesc").value = p.description;
+        $("message").textContent = "Change the details, then tap Update project. Choose photos only to replace the old ones.";
+        $("title").scrollIntoView();
+      };
       del.onclick = async () => {
-        if (confirm("Delete this project?")) { await deleteDoc(d.ref); showList(); }
+        if (!confirm("Delete this project?")) return;
+        await deleteDoc(d.ref);
+        if (editing?.id === d.id) setEditing(null);
+        showList();
       };
       return li;
     }));
@@ -94,15 +138,17 @@
     $("save").disabled = true;
     $("message").textContent = "Saving...";
     try {
-      await addDoc(projects, {
+      const data = {
         name: $("pname").value.trim(),
         location: $("plocation").value.trim(),
-        description: $("pdesc").value.trim(),
-        photos: await Promise.all(files.map(shrink)),
-        created: serverTimestamp()
-      });
-      e.target.reset();
-      $("message").textContent = "Project saved.";
+        description: $("pdesc").value.trim()
+      };
+      if (files.length) data.photos = await Promise.all(files.map(shrink));
+      const updating = editing;
+      if (updating) await updateDoc(updating, data);
+      else await addDoc(projects, { ...data, created: serverTimestamp() });
+      setEditing(null);
+      $("message").textContent = updating ? "Project updated." : "Project saved.";
       showList();
     } catch (err) {
       $("message").textContent = "Could not save: " + err.message;
