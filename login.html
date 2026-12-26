@@ -19,11 +19,22 @@
   <label for="email">Email</label>
   <input id="email" type="email" autocomplete="off" required>
   <label for="password">Password</label>
-  <input id="password" type="password" autocomplete="new-password" readonly required>
+  <input id="password" type="password" autocomplete="off" required>
   <button>Log in</button>
   <button type="button" id="reset">Forgot password?</button>
   <p id="message" role="alert"></p>
 </form>
+
+<script>
+  // Hide the typed characters without using a password box, so browsers don't save or refill it
+  if (CSS.supports("-webkit-text-security", "disc")) {
+    const box = document.getElementById("password");
+    box.type = "text";
+    box.style.webkitTextSecurity = "disc";
+    box.autocapitalize = "off";
+    box.spellcheck = false;
+  }
+</script>
 
 <script type="module">
   import { app } from "./firebase-config.js";
@@ -36,11 +47,8 @@
     const empty = () => document.getElementById("login").reset();
     empty();
     setTimeout(empty, 300); // some browsers fill the boxes a moment after the page opens
-    document.getElementById("password").readOnly = true;
     document.getElementById("message").textContent = "";
   });
-  // Saved passwords are not filled into a locked box, so unlock it only when tapped
-  document.getElementById("password").addEventListener("focus", e => e.target.readOnly = false);
 
   document.getElementById("login").addEventListener("submit", async (e) => {
     e.preventDefault();
