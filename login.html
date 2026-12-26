@@ -44,7 +44,7 @@
 
   // Never show an old email, password or message when this page is reopened
   window.addEventListener("pageshow", () => {
-    const empty = () => document.getElementById("login").reset();
+    const empty = () => { email.value = ""; password.value = ""; };
     empty();
     setTimeout(empty, 300); // some browsers fill the boxes a moment after the page opens
     document.getElementById("message").textContent = "";
@@ -56,7 +56,7 @@
     message.textContent = "Checking...";
     try {
       await signInWithEmailAndPassword(auth, email.value, password.value);
-      document.getElementById("login").reset();
+      password.value = email.value = "";
       window.location.href = "admin.html";
         } catch (err) {
       message.textContent = "Could not log in: " + err.code;
