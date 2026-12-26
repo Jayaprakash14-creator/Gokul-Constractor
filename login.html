@@ -17,9 +17,9 @@
 <form id="login">
   <h1>Log in</h1>
   <label for="email">Email</label>
-  <input id="email" type="email" autocomplete="username" required>
+  <input id="email" type="email" autocomplete="off" required>
   <label for="password">Password</label>
-  <input id="password" type="password" autocomplete="current-password" required>
+  <input id="password" type="password" autocomplete="new-password" readonly required>
   <button>Log in</button>
   <button type="button" id="reset">Forgot password?</button>
   <p id="message" role="alert"></p>
@@ -33,9 +33,14 @@
 
   // Never show an old email, password or message when this page is reopened
   window.addEventListener("pageshow", () => {
-    document.getElementById("login").reset();
+    const empty = () => document.getElementById("login").reset();
+    empty();
+    setTimeout(empty, 300); // some browsers fill the boxes a moment after the page opens
+    document.getElementById("password").readOnly = true;
     document.getElementById("message").textContent = "";
   });
+  // Saved passwords are not filled into a locked box, so unlock it only when tapped
+  document.getElementById("password").addEventListener("focus", e => e.target.readOnly = false);
 
   document.getElementById("login").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -44,7 +49,7 @@
     try {
       await signInWithEmailAndPassword(auth, email.value, password.value);
       document.getElementById("login").reset();
-      window.location.replace("admin.html"); // Back will skip the login page
+      window.location.href = "admin.html";
         } catch (err) {
       message.textContent = "Could not log in: " + err.code;
     }
