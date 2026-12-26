@@ -29,6 +29,11 @@
   li .delete { margin-left: auto; border-color: #ff8a80; color: #ff8a80; }
   li div { flex: 1 1 100%; }
   li div img { width: calc(50% - 4px); height: 130px; object-fit: cover; margin: 2px; border-radius: 6px; }
+  #current { display: flex; flex-wrap: wrap; gap: 10px; }
+  #current:empty { display: none; }
+  #current span { position: relative; width: calc(50% - 5px); }
+  #current img { display: block; width: 100%; height: 130px; object-fit: cover; border-radius: 8px; }
+  #current button { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid #fff; background: #c81e2b; color: #fff; line-height: 1; }
 </style>
 </head>
 <body>
@@ -39,6 +44,7 @@
     <input id="pname" placeholder="Project name" required>
     <input id="plocation" placeholder="Project location">
     <textarea id="pdesc" placeholder="Project description" rows="4" required></textarea>
+    <div id="current"></div>
     <label>Photos (up to 4) <input id="photos" type="file" accept="image/*" multiple required></label>
     <button id="save">Save project</button>
     <button type="button" id="cancel" hidden>Cancel editing</button>
@@ -72,8 +78,29 @@
   }
 
   let editing = null;
-  function setEditing(ref) {
+  let kept = []; // photos already saved that will stay
+  function showPhotos() {
+    $("current").replaceChildren(...kept.map((src, i) => {
+      const box = document.createElement("span");
+      const img = box.appendChild(document.createElement("img"));
+      img.src = src;
+      img.alt = "Saved photo " + (i + 1);
+      const x = box.appendChild(document.createElement("button"));
+      x.type = "button";
+      x.textContent = "✕";
+      x.setAttribute("aria-label", "Remove photo " + (i + 1));
+      x.onclick = () => {
+        kept.splice(i, 1);
+        showPhotos();
+        $("message").textContent = "Photo removed. Tap Update project to keep this change.";
+      };
+      return box;
+    }));
+  }
+  function setEditing(ref, photos = []) {
     editing = ref;
+    kept = [...photos];
+    showPhotos();
     $("form").reset();
     $("photos").required = !ref;
     $("title").textContent = ref ? "Edit project" : "New project";
@@ -108,11 +135,11 @@
         view.textContent = details.hidden ? "View" : "Close";
       };
       edit.onclick = () => {
-        setEditing(d.ref);
+        setEditing(d.ref, p.photos);
         $("pname").value = p.name;
         $("plocation").value = p.location;
         $("pdesc").value = p.description;
-        $("message").textContent = "Change the details, then tap Update project. Choose photos only to replace the old ones.";
+        $("message").textContent = "Change the details, then tap Update project. Tap ✕ to remove a photo, or choose new photos to add.";
         $("title").scrollIntoView();
       };
       del.onclick = async () => {
@@ -161,7 +188,8 @@
   $("form").addEventListener("submit", async e => {
     e.preventDefault();
     const files = [...$("photos").files];
-    if (files.length > 4) return $("message").textContent = "Choose up to 4 photos.";
+    if (kept.length + files.length > 4) return $("message").textContent = "A project can have up to 4 photos. Remove one or choose fewer.";
+    if (!kept.length && !files.length) return $("message").textContent = "Add at least one photo.";
     $("save").disabled = true;
     $("message").textContent = "Saving...";
     try {
@@ -170,7 +198,7 @@
         location: $("plocation").value.trim(),
         description: $("pdesc").value.trim()
       };
-      if (files.length) data.photos = await Promise.all(files.map(shrink));
+      data.photos = [...kept, ...await Promise.all(files.map(shrink))];
       const updating = editing;
       if (updating) await updateDoc(updating, data);
       else await addDoc(projects, { ...data, created: serverTimestamp() });
