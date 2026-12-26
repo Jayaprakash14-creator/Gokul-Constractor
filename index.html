@@ -611,31 +611,20 @@
   const cards = document.createDocumentFragment();
   snap.forEach(doc => {
     const p = doc.data();
-    const card = add("div", cards);
+    const card = add("a", cards);
     card.className = "gallery-item";
+    card.href = "project.html?id=" + encodeURIComponent(doc.id);
     // Keep uploaded cards visible even if page animations would hide them
-    card.style.cssText = "display:block !important; opacity:1 !important; visibility:visible !important; transform:none !important";
-    (p.photos || []).forEach(src => {
+    card.style.cssText = "display:block !important; opacity:1 !important; visibility:visible !important; transform:none !important; text-decoration:none";
+    if (p.photos?.length) {
       const img = add("img", card);
-      img.src = src;
+      img.src = p.photos[0];
       img.alt = p.name;
       img.loading = "lazy";
-    });
+    }
     const caption = add("div", card);
     caption.className = "gallery-caption";
     add("h3", caption, p.name);
-    add("p", caption, p.description);
-    const place = String(p.location || "").trim();
-    const url = place.match(/https?:\/\/\S+/i)?.[0];
-    const name = (url ? place.replace(url, "") : place).trim();
-    if (name) add("p", caption, "Location: " + name);
-    if (place) {
-      const link = add("a", caption, "View Location");
-      link.href = url || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(place);
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.style.cssText = "display:inline-block;margin-top:12px;padding:10px 18px;border-radius:50px;background:#d4aa55;color:#071426;font-weight:700;text-decoration:none";
-    }
   });
   gallery.prepend(cards);
 </script>
