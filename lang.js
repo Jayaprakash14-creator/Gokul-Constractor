@@ -28,7 +28,8 @@
     "Chat with Us on WhatsApp": "வாட்ஸ்அப்பில் பேசுங்கள்", "Building trust through quality construction.": "தரமான கட்டுமானத்தால் நம்பிக்கையை உருவாக்குகிறோம்.",
     "Call": "அழைக்க", "WhatsApp": "வாட்ஸ்அப்",
     "Our": "எங்கள்", "Turning Ideas Into Reality": "எண்ணங்களை நனவாக்குகிறோம்", "Loading projects...": "திட்டங்கள் ஏற்றப்படுகின்றன...",
-    "← Back to projects": "← திட்டங்களுக்குத் திரும்பு", "View Location": "இருப்பிடத்தைப் பார்க்க"
+    "← Back to projects": "← திட்டங்களுக்குத் திரும்பு", "View Location": "இருப்பிடத்தைப் பார்க்க",
+    "Ongoing": "நடைபெறுகிறது", "Completed": "நிறைவடைந்தது", "Upcoming": "விரைவில்"
   };
 
   let tamil = false;
