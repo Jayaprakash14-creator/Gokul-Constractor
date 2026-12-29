@@ -54,7 +54,7 @@
 
   const note = document.getElementById("note");
   const grid = document.getElementById("grid");
-  function card(name, photo, href, status) {
+  function card(name, photo, href, status, date) {
     const el = grid.appendChild(document.createElement(href ? "a" : "div"));
     el.className = "card";
     if (href) el.href = href;
@@ -69,11 +69,16 @@
       badge.textContent = status;
       badge.style.cssText = "display:inline-block;margin:0 0 14px;padding:4px 12px;border-radius:50px;font-size:13px;font-weight:700;color:#071426;background:" + ({Ongoing:"#ffb74d",Completed:"#81c784",Upcoming:"#90caf9"}[status] || "#d4aa55");
     }
+    if (date) {
+      const line = el.appendChild(document.createElement("p"));
+      line.appendChild(document.createElement("span")).textContent = "Date:";
+      line.append(" " + date.split("-").reverse().join("/"));
+    }
   }
 
   try {
     const snap = await getDocs(query(collection(getFirestore(app), "projects"), orderBy("created", "desc")));
-    snap.forEach(d => card(d.data().name, d.data().photos?.[0], "project.html?id=" + encodeURIComponent(d.id), d.data().status));
+    snap.forEach(d => card(d.data().name, d.data().photos?.[0], "project.html?id=" + encodeURIComponent(d.id), d.data().status, d.data().date));
     // Show the three original projects until they have been added in the admin page
     if (!snap.docs.some(d => d.id.startsWith("sample-"))) {
       ["Residential Project", "Commercial Project", "Construction Work"]
