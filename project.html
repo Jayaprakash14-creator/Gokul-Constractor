@@ -28,7 +28,7 @@
   <a href="index.html" style="display:block; margin-bottom:12px"><img src="assets/images/logo-mark.jpg" alt="Home" style="height:44px; border-radius:6px; vertical-align:middle; margin-right:8px"></a>
   <a href="projects.html">← Back to projects</a>
   <h1 id="name">Loading...</h1>
-  <p id="status" hidden></p>
+  <div id="status" hidden></div>
   <div class="project-gallery"><div class="gallery-item" id="photos"></div></div>
   <p class="text" id="desc"></p>
   <p class="text" id="location"></p>
@@ -61,6 +61,12 @@
         img.src = src;
         img.alt = p.name;
       });
+      if (p.date) {
+        const line = $("status").appendChild(document.createElement("p"));
+        line.appendChild(document.createElement("span")).textContent = "Date:";
+        line.append(" " + p.date.split("-").reverse().join("/"));
+      }
+      if (p.date) $("status").hidden = false;
       $("desc").textContent = p.description || "";
 
       const place = String(p.location || "").trim();
