@@ -18,8 +18,8 @@
   h1, h2 { color: #d4aa55; }
   h2 { margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(212,170,85,.35); }
   form { display: grid; gap: 12px; }
-  input, textarea, button { font: inherit; padding: 12px; border-radius: 8px; border: 1px solid rgba(212,170,85,.6); background: #0b1b30; color: #fff; }
-  input, textarea { width: 100%; }
+  input, textarea, select, button { font: inherit; padding: 12px; border-radius: 8px; border: 1px solid rgba(212,170,85,.6); background: #0b1b30; color: #fff; }
+  input, textarea, select { width: 100%; }
   textarea { resize: vertical; }
   input[type="file"] { margin-top: 8px; border-style: dashed; }
   button { cursor: pointer; }
@@ -52,6 +52,12 @@
   <form id="form">
     <input id="pname" placeholder="Project name" required>
     <input id="plocation" placeholder="Project location">
+    <select id="pstatus" aria-label="Project status" required>
+      <option value="">Select project status</option>
+      <option>Ongoing</option>
+      <option>Completed</option>
+      <option>Upcoming</option>
+    </select>
     <textarea id="pdesc" placeholder="Project description" rows="4" required></textarea>
     <div>Photos (up to 4)</div>
     <div id="box">
@@ -154,7 +160,7 @@
         if (text) el.textContent = text;
         return el;
       };
-      add("span", li, p.location ? p.name + " – " + p.location : p.name);
+      add("span", li, [p.name, p.location, p.status].filter(Boolean).join(" – "));
       const view = add("button", li, "View");
       const edit = add("button", li, "Edit");
       const del = add("button", li, "Delete");
@@ -171,6 +177,7 @@
         setEditing(d.ref, p.photos);
         $("pname").value = p.name;
         $("plocation").value = p.location;
+        $("pstatus").value = p.status || "";
         $("pdesc").value = p.description;
         $("message").textContent = "Change the details, then tap Update project. Tap ✕ to remove a photo, or Add photos for more.";
         $("title").scrollIntoView();
@@ -227,7 +234,8 @@
       const data = {
         name: $("pname").value.trim(),
         location: $("plocation").value.trim(),
-        description: $("pdesc").value.trim()
+        description: $("pdesc").value.trim(),
+        status: $("pstatus").value
       };
       data.photos = [...kept];
       const updating = editing;
