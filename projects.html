@@ -28,6 +28,7 @@
 </style>
 <link rel="icon" href="assets/images/favicon.png">
 <link rel="apple-touch-icon" href="assets/images/favicon.png">
+<link rel="stylesheet" href="modern.css">
 </head>
 <body>
 <header>
@@ -67,9 +68,9 @@
     if (status) {
       const badge = el.appendChild(document.createElement("span"));
       badge.textContent = status;
-      badge.style.cssText = "display:inline-block;margin:0 0 14px;padding:4px 12px;border-radius:50px;font-size:13px;font-weight:700;color:#071426;background:" + ({Ongoing:"#ffb74d",Completed:"#81c784",Upcoming:"#90caf9"}[status] || "#d4aa55");
+      badge.style.cssText = "display:inline-block;margin:0 0 14px;padding:4px 12px;border-radius:50px;font-size:13px;font-weight:700;color:#071426;background:" + ({Ongoing:"#ffb74d",Completed:"#81c784","Completed & Opened":"#4dd0e1",Upcoming:"#90caf9"}[status] || "#d4aa55");
     }
-    if (date) {
+    if (date && status === "Completed & Opened") {
       const line = el.appendChild(document.createElement("p"));
       line.appendChild(document.createElement("span")).textContent = "Date:";
       line.append(" " + date.split("-").reverse().join("/"));
