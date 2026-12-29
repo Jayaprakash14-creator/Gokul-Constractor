@@ -28,6 +28,7 @@
   <a href="index.html" style="display:block; margin-bottom:12px"><img src="assets/images/logo-mark.jpg" alt="Home" style="height:44px; border-radius:6px; vertical-align:middle; margin-right:8px"></a>
   <a href="projects.html">← Back to projects</a>
   <h1 id="name">Loading...</h1>
+  <p id="status" hidden></p>
   <div class="project-gallery"><div class="gallery-item" id="photos"></div></div>
   <p class="text" id="desc"></p>
   <p class="text" id="location"></p>
@@ -49,6 +50,12 @@
       const p = snap.data();
       document.title = p.name + " | Gokul Contractor";
       $("name").textContent = p.name;
+      if (p.status) {
+        const badge = $("status").appendChild(document.createElement("span"));
+        badge.textContent = p.status;
+        badge.style.cssText = "display:inline-block;padding:4px 12px;border-radius:50px;font-size:13px;font-weight:700;color:#071426;background:" + ({Ongoing:"#ffb74d",Completed:"#81c784",Upcoming:"#90caf9"}[p.status] || "#d4aa55");
+        $("status").hidden = false;
+      }
       (p.photos || []).forEach(src => {
         const img = $("photos").appendChild(document.createElement("img"));
         img.src = src;
