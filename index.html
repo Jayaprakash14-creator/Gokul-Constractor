@@ -646,6 +646,7 @@
     const caption = add("div", card);
     caption.className = "gallery-caption";
     add("h3", caption, p.name);
+    if (p.status) add("span", caption, p.status).style.cssText = "display:inline-block;padding:4px 12px;border-radius:50px;font-size:13px;font-weight:700;color:#071426;background:" + ({Ongoing:"#ffb74d",Completed:"#81c784",Upcoming:"#90caf9"}[p.status] || "#d4aa55");
   });
   // Once the original projects are in the database, drop the fixed copies from the page
   if (snap.docs.some(d => d.id.startsWith("sample-"))) {
