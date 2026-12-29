@@ -12,12 +12,16 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; padding: 20px 16px; background: #071426; color: #fff; font-family: system-ui, sans-serif; line-height: 1.6; }
-  main { max-width: 800px; margin: auto; }
+  main { max-width: 800px; margin: auto; padding-bottom: 80px; }
   a { color: #d4aa55; }
   h1 { color: #d4aa55; line-height: 1.25; }
   .text { white-space: pre-line; overflow-wrap: anywhere; }
   .gallery-item { display: grid; gap: 12px; }
   .gallery-item img { display: block; width: 100%; height: auto; border-radius: 10px; cursor: zoom-in; }
+  #enquiry { display: grid; gap: 12px; margin-top: 28px; padding: 20px; border: 1px solid #d4aa55; border-radius: 14px; background: #12243a; }
+  #enquiry h2 { margin: 0; color: #d4aa55; }
+  #enquiry input, #enquiry textarea, #enquiry button { width: 100%; font: inherit; padding: 12px; border-radius: 8px; border: 1px solid rgba(212,170,85,.6); background: #0b1b30; color: #fff; }
+  #enquiry button { background: #25d366; color: #071426; font-weight: 700; border: 0; cursor: pointer; }
   .btn { display: inline-block; padding: 10px 18px; border-radius: 50px; background: #d4aa55; color: #071426; font-weight: 700; text-decoration: none; }
 </style>
 <link rel="icon" href="assets/images/favicon.png">
@@ -33,6 +37,14 @@
   <p class="text" id="desc"></p>
   <p class="text" id="location"></p>
   <a class="btn" id="map" target="_blank" rel="noopener" hidden>View Location</a>
+
+  <form id="enquiry" hidden>
+    <h2>Enquire about this project</h2>
+    <input id="cname" placeholder="Your Name" aria-label="Your name" autocomplete="name" required>
+    <textarea id="caddress" placeholder="Your Address" aria-label="Your address" autocomplete="street-address" rows="3" required></textarea>
+    <input id="cphone" type="tel" placeholder="Your Contact Number" aria-label="Your contact number" autocomplete="tel" pattern="(\+91[ \-]?)?[6-9][0-9]{4}[ ]?[0-9]{5}" title="Enter a 10-digit mobile number" required>
+    <button>Send Enquiry on WhatsApp</button>
+  </form>
 </main>
 
 <script type="module">
@@ -50,6 +62,16 @@
       const p = snap.data();
       document.title = p.name + " | Gokul Contractor";
       $("name").textContent = p.name;
+      // The details go straight to WhatsApp; nothing is stored in the database
+      $("enquiry").hidden = false;
+      $("enquiry").onsubmit = e => {
+        e.preventDefault();
+        const message = ["New Project Enquiry", "Project: " + p.name,
+          "Name: " + $("cname").value.trim(),
+          "Address: " + $("caddress").value.trim(),
+          "Contact: " + $("cphone").value.trim()].join("\n");
+        window.open("https://wa.me/919524257831?text=" + encodeURIComponent(message), "_blank");
+      };
       if (p.status) {
         const badge = $("status").appendChild(document.createElement("span"));
         badge.textContent = p.status;
