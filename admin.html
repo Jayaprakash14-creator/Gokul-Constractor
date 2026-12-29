@@ -48,7 +48,6 @@
 <main hidden>
   <button id="logout">Log out</button>
   <img src="assets/images/logo.jpg" alt="GC Building Construction, phone 9524257831" width="900" height="600" style="display:block; width:min(260px,100%); height:auto; border-radius:12px; margin:8px auto 0">
-  <p style="text-align:center"><a href="customers.html" style="display:inline-block; padding:10px 18px; border-radius:50px; border:1px solid #d4aa55; color:#d4aa55; text-decoration:none">👥 Customers, birthdays and ads</a></p>
   <h1 id="title">New project</h1>
   <form id="form">
     <input id="pname" placeholder="Project name" required>
@@ -66,7 +65,6 @@
       <input id="cuname" placeholder="Customer name">
       <textarea id="cuaddress" placeholder="Customer address" rows="3"></textarea>
       <input id="cuphone" type="tel" placeholder="Customer mobile number" pattern="(\+91[ \-]?)?[6-9][0-9]{4}[ ]?[0-9]{5}">
-      <label>Customer birthday<input id="cubirthday" type="date"></label>
     </fieldset>
     <div>Photos (up to 4)</div>
     <div id="box">
@@ -106,7 +104,7 @@
 
   // Customer details are kept apart from the project, which anyone can read
   const customerRef = id => doc(getFirestore(app), "customers", id);
-  const customerFields = ["name", "address", "phone", "birthday"];
+  const customerFields = ["name", "address", "phone"];
   let hadCustomer = false;
   let editing = null;
   let kept = []; // the photos shown in the box
@@ -191,8 +189,8 @@
         if (details.hidden) return;
         try {
           const c = (await getDoc(customerRef(d.id))).data();
-          customer.textContent = c ? ["Customer: " + c.name, c.phone, c.address,
-            c.birthday && "Birthday: " + c.birthday.split("-").reverse().join("/")].filter(Boolean).join("\n") : "No customer details.";
+          customer.textContent = c ? ["Customer: " + c.name, c.phone, c.address
+          ].filter(Boolean).join("\n") : "No customer details.";
         } catch (err) { customer.textContent = "Could not load customer details: " + err.message; }
       };
       edit.onclick = () => {
