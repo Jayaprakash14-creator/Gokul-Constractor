@@ -48,6 +48,7 @@
 <main hidden>
   <button id="logout">Log out</button>
   <img src="assets/images/logo.jpg" alt="GC Building Construction, phone 9524257831" width="900" height="600" style="display:block; width:min(260px,100%); height:auto; border-radius:12px; margin:8px auto 0">
+  <p style="text-align:center"><a href="customers.html" style="display:inline-block; padding:10px 18px; border-radius:50px; border:1px solid #d4aa55; color:#d4aa55; text-decoration:none">👥 Customers, birthdays and ads</a></p>
   <h1 id="title">New project</h1>
   <form id="form">
     <input id="pname" placeholder="Project name" required>
@@ -60,6 +61,13 @@
     </select>
     <label>Project date (optional)<input id="pdate" type="date"></label>
     <textarea id="pdesc" placeholder="Project description" rows="4" required></textarea>
+    <fieldset style="display:grid; gap:12px; min-width:0; border:1px solid rgba(212,170,85,.5); border-radius:8px">
+      <legend>Customer details (private, optional)</legend>
+      <input id="cuname" placeholder="Customer name">
+      <textarea id="cuaddress" placeholder="Customer address" rows="3"></textarea>
+      <input id="cuphone" type="tel" placeholder="Customer mobile number" pattern="(\+91[ \-]?)?[6-9][0-9]{4}[ ]?[0-9]{5}">
+      <label>Customer birthday<input id="cubirthday" type="date"></label>
+    </fieldset>
     <div>Photos (up to 4)</div>
     <div id="box">
       <div id="current"></div>
@@ -77,7 +85,7 @@
 <script type="module">
   import { app } from "./firebase-config.js";
   import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, collection, addDoc, updateDoc, getDocs, doc, setDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, updateDoc, getDocs, doc, setDoc, getDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   const auth = getAuth(app);
   const projects = collection(getFirestore(app), "projects");
@@ -96,6 +104,10 @@
     return data;
   }
 
+  // Customer details are kept apart from the project, which anyone can read
+  const customerRef = id => doc(getFirestore(app), "customers", id);
+  const customerFields = ["name", "address", "phone", "birthday"];
+  let hadCustomer = false;
   let editing = null;
   let kept = []; // the photos shown in the box
   function showPhotos() {
@@ -119,6 +131,7 @@
   }
   function setEditing(ref, photos = []) {
     editing = ref;
+    hadCustomer = false;
     kept = [...photos];
     showPhotos();
     $("form").reset();
@@ -170,9 +183,17 @@
       details.hidden = true;
       add("p", details, p.description);
       (p.photos || []).forEach(src => { const img = add("img", details); img.src = src; img.alt = p.name; });
-      view.onclick = () => {
+      const customer = add("p", details);
+      customer.style.whiteSpace = "pre-line";
+      view.onclick = async () => {
         details.hidden = !details.hidden;
         view.textContent = details.hidden ? "View" : "Close";
+        if (details.hidden) return;
+        try {
+          const c = (await getDoc(customerRef(d.id))).data();
+          customer.textContent = c ? ["Customer: " + c.name, c.phone, c.address,
+            c.birthday && "Birthday: " + c.birthday.split("-").reverse().join("/")].filter(Boolean).join("\n") : "No customer details.";
+        } catch (err) { customer.textContent = "Could not load customer details: " + err.message; }
       };
       edit.onclick = () => {
         setEditing(d.ref, p.photos);
@@ -183,6 +204,11 @@
         $("pdesc").value = p.description;
         $("message").textContent = "Change the details, then tap Update project. Tap ✕ to remove a photo, or Add photos for more.";
         $("title").scrollIntoView();
+        getDoc(customerRef(d.id)).then(found => {
+          if (editing?.id !== d.id || !found.exists()) return;
+          hadCustomer = true;
+          customerFields.forEach(k => $("cu" + k).value = found.data()[k] || "");
+        }).catch(err => $("message").textContent = "Could not load customer details: " + err.message);
       };
       del.onclick = async () => {
         if (!confirm("Delete this project?")) return;
@@ -230,6 +256,11 @@
   $("form").addEventListener("submit", async e => {
     e.preventDefault();
     if (!kept.length) return $("message").textContent = "Add at least one photo.";
+    const customer = {};
+    customerFields.forEach(k => customer[k] = $("cu" + k).value.trim());
+    const hasCustomer = Object.values(customer).some(Boolean);
+    if (hasCustomer && (!customer.name || !customer.phone)) return $("message").textContent = "Enter the customer's name and mobile number.";
+    const removeCustomer = hadCustomer && !hasCustomer;
     $("save").disabled = true;
     $("message").textContent = "Saving...";
     try {
@@ -242,10 +273,18 @@
       };
       data.photos = [...kept];
       const updating = editing;
+      let ref = updating;
       if (updating) await updateDoc(updating, data);
-      else await addDoc(projects, { ...data, created: serverTimestamp() });
+      else ref = await addDoc(projects, { ...data, created: serverTimestamp() });
+      let result = updating ? "Project updated." : "Project saved.";
+      try {
+        if (hasCustomer) await setDoc(customerRef(ref.id), { ...customer, project: data.name }, { merge: true });
+        else if (removeCustomer) await deleteDoc(customerRef(ref.id));
+      } catch (err) {
+        result += " But the customer details were not saved: " + err.message + " Tap Edit to try again.";
+      }
       setEditing(null);
-      $("message").textContent = updating ? "Project updated." : "Project saved.";
+      $("message").textContent = result;
       showList();
     } catch (err) {
       $("message").textContent = "Could not save: " + err.message +
