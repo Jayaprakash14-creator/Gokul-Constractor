@@ -29,7 +29,7 @@
     "Call": "அழைக்க", "WhatsApp": "வாட்ஸ்அப்",
     "Our": "எங்கள்", "Turning Ideas Into Reality": "எண்ணங்களை நனவாக்குகிறோம்", "Loading projects...": "திட்டங்கள் ஏற்றப்படுகின்றன...",
     "← Back to projects": "← திட்டங்களுக்குத் திரும்பு", "View Location": "இருப்பிடத்தைப் பார்க்க",
-    "Date:": "தேதி:", "Enquire about this project": "இந்தத் திட்டத்தைப் பற்றி விசாரிக்க", "Your Address": "உங்கள் முகவரி", "Your Contact Number": "உங்கள் தொடர்பு எண்", "Ongoing": "நடைபெறுகிறது", "Completed & Opened": "நிறைவடைந்து திறக்கப்பட்டது", "Completed": "நிறைவடைந்தது", "Upcoming": "விரைவில்"
+    "Date:": "தேதி:", "Completed and Opened on": "நிறைவடைந்து திறக்கப்பட்ட தேதி", "Enquire about this project": "இந்தத் திட்டத்தைப் பற்றி விசாரிக்க", "Your Address": "உங்கள் முகவரி", "Your Contact Number": "உங்கள் தொடர்பு எண்", "Ongoing": "நடைபெறுகிறது", "Completed & Opened": "நிறைவடைந்து திறக்கப்பட்டது", "Completed": "நிறைவடைந்தது", "Upcoming": "விரைவில்"
   };
 
   let tamil = false;
