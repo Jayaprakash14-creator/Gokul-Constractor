@@ -29,7 +29,7 @@
     "Call": "அழைக்க", "WhatsApp": "வாட்ஸ்அப்",
     "Our": "எங்கள்", "Turning Ideas Into Reality": "எண்ணங்களை நனவாக்குகிறோம்", "Loading projects...": "திட்டங்கள் ஏற்றப்படுகின்றன...",
     "← Back to projects": "← திட்டங்களுக்குத் திரும்பு", "View Location": "இருப்பிடத்தைப் பார்க்க",
-    "Ongoing": "நடைபெறுகிறது", "Completed": "நிறைவடைந்தது", "Upcoming": "விரைவில்"
+    "Date:": "தேதி:", "Ongoing": "நடைபெறுகிறது", "Completed": "நிறைவடைந்தது", "Upcoming": "விரைவில்"
   };
 
   let tamil = false;
