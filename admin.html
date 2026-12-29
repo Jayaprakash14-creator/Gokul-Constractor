@@ -66,7 +66,7 @@
       <textarea id="cuaddress" placeholder="Customer address" rows="3"></textarea>
       <input id="cuphone" type="tel" placeholder="Customer mobile number" pattern="(\+91[ \-]?)?[6-9][0-9]{4}[ ]?[0-9]{5}">
     </fieldset>
-    <div>Photos (up to 4)</div>
+    <div>Photos (up to 10)</div>
     <div id="box">
       <div id="current"></div>
       <label id="add">+ Add photos<input id="photos" type="file" accept="image/*" multiple hidden></label>
@@ -89,16 +89,22 @@
   const projects = collection(getFirestore(app), "projects");
   const $ = id => document.getElementById(id);
 
-  // Shrink each photo so the whole project fits in one database record (1 MB limit)
+  // Up to 10 photos share one database record (1 MB limit), so each one is kept small
+  const MAX_PHOTOS = 10;
+  const PHOTO_SIZE = 90000;
   async function shrink(file) {
     const img = await createImageBitmap(file);
-    const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = img.width * scale;
-    c.height = img.height * scale;
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    let quality = 0.8, data = c.toDataURL("image/jpeg", quality);
-    while (data.length > 230000 && quality > 0.3) data = c.toDataURL("image/jpeg", quality -= 0.1);
+    let side = 1000, quality = 0.8, data;
+    do {
+      const scale = Math.min(1, side / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = img.width * scale;
+      c.height = img.height * scale;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      data = c.toDataURL("image/jpeg", quality);
+      if (quality > 0.55) quality -= 0.1;
+      else side -= 100;
+    } while (data.length > PHOTO_SIZE && side >= 400);
     return data;
   }
 
@@ -109,7 +115,7 @@
   let editing = null;
   let kept = []; // the photos shown in the box
   function showPhotos() {
-    $("add").hidden = kept.length >= 4;
+    $("add").hidden = kept.length >= MAX_PHOTOS;
     $("current").replaceChildren(...kept.map((src, i) => {
       const box = document.createElement("span");
       const img = box.appendChild(document.createElement("img"));
@@ -144,7 +150,7 @@
   $("photos").onchange = async e => {
     const files = [...e.target.files];
     e.target.value = "";
-    const room = 4 - kept.length;
+    const room = MAX_PHOTOS - kept.length;
     const target = kept;
     $("save").disabled = true;
     $("message").textContent = "Adding photos...";
@@ -153,7 +159,7 @@
       if (target === kept) { // the form was not switched meanwhile
         kept.push(...added);
         showPhotos();
-        $("message").textContent = files.length > room ? "Only 4 photos are allowed, so the extra ones were left out." : "";
+        $("message").textContent = files.length > room ? `Only ${MAX_PHOTOS} photos are allowed, so the extra ones were left out.` : "";
       }
     } catch {
       $("message").textContent = "Could not open that photo. Try a JPG or PNG.";
@@ -269,7 +275,10 @@
         status: $("pstatus").value,
         date: $("pdate").value
       };
-      data.photos = [...kept];
+      // Older projects have bigger photos: make them smaller if the record would be too large
+      const tooBig = kept.join("").length > 900000;
+      data.photos = await Promise.all(kept.map(async src =>
+        tooBig && src.length > PHOTO_SIZE ? shrink(await (await fetch(src)).blob()) : src));
       const updating = editing;
       let ref = updating;
       if (updating) await updateDoc(updating, data);
