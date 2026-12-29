@@ -58,6 +58,7 @@
       <option>Completed</option>
       <option>Upcoming</option>
     </select>
+    <label>Project date (optional)<input id="pdate" type="date"></label>
     <textarea id="pdesc" placeholder="Project description" rows="4" required></textarea>
     <div>Photos (up to 4)</div>
     <div id="box">
@@ -160,7 +161,7 @@
         if (text) el.textContent = text;
         return el;
       };
-      add("span", li, [p.name, p.location, p.status].filter(Boolean).join(" – "));
+      add("span", li, [p.name, p.location, p.status, p.date?.split("-").reverse().join("/")].filter(Boolean).join(" – "));
       const view = add("button", li, "View");
       const edit = add("button", li, "Edit");
       const del = add("button", li, "Delete");
@@ -178,6 +179,7 @@
         $("pname").value = p.name;
         $("plocation").value = p.location;
         $("pstatus").value = p.status || "";
+        $("pdate").value = p.date || "";
         $("pdesc").value = p.description;
         $("message").textContent = "Change the details, then tap Update project. Tap ✕ to remove a photo, or Add photos for more.";
         $("title").scrollIntoView();
@@ -235,7 +237,8 @@
         name: $("pname").value.trim(),
         location: $("plocation").value.trim(),
         description: $("pdesc").value.trim(),
-        status: $("pstatus").value
+        status: $("pstatus").value,
+        date: $("pdate").value
       };
       data.photos = [...kept];
       const updating = editing;
