@@ -213,6 +213,7 @@
     </style>
 <link rel="icon" href="assets/images/favicon.png">
 <link rel="apple-touch-icon" href="assets/images/favicon.png">
+<link rel="stylesheet" href="modern.css">
 </head>
 
 <body>
@@ -646,8 +647,8 @@
     const caption = add("div", card);
     caption.className = "gallery-caption";
     add("h3", caption, p.name);
-    if (p.status) add("span", caption, p.status).style.cssText = "display:inline-block;padding:4px 12px;border-radius:50px;font-size:13px;font-weight:700;color:#071426;background:" + ({Ongoing:"#ffb74d",Completed:"#81c784",Upcoming:"#90caf9"}[p.status] || "#d4aa55");
-    if (p.date) {
+    if (p.status) add("span", caption, p.status).style.cssText = "display:inline-block;padding:4px 12px;border-radius:50px;font-size:13px;font-weight:700;color:#071426;background:" + ({Ongoing:"#ffb74d",Completed:"#81c784","Completed & Opened":"#4dd0e1",Upcoming:"#90caf9"}[p.status] || "#d4aa55");
+    if (p.date && p.status === "Completed & Opened") {
       const line = caption.appendChild(document.createElement("p"));
       line.appendChild(document.createElement("span")).textContent = "Date:";
       line.append(" " + p.date.split("-").reverse().join("/"));
