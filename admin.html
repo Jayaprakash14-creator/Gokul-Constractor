@@ -56,9 +56,10 @@
       <option value="">Select project status</option>
       <option>Ongoing</option>
       <option>Completed</option>
+      <option>Completed &amp; Opened</option>
       <option>Upcoming</option>
     </select>
-    <label>Project date (optional)<input id="pdate" type="date"></label>
+    <label id="datebox" hidden>Completed and opened date<input id="pdate" type="date"></label>
     <textarea id="pdesc" placeholder="Project description" rows="4" required></textarea>
     <fieldset style="display:grid; gap:12px; min-width:0; border:1px solid rgba(212,170,85,.5); border-radius:8px">
       <legend>Customer details (private, optional)</legend>
@@ -139,11 +140,19 @@
     kept = [...photos];
     showPhotos();
     $("form").reset();
+    toggleDate();
     $("title").textContent = ref ? "Edit project" : "New project";
     $("save").textContent = ref ? "Update project" : "Save project";
     $("cancel").hidden = !ref;
     $("message").textContent = "";
   }
+  // The date box appears only for "Completed & Opened"
+  function toggleDate() {
+    const needed = $("pstatus").value === "Completed & Opened";
+    $("datebox").hidden = !needed;
+    $("pdate").required = needed;
+  }
+  $("pstatus").onchange = toggleDate;
   $("cancel").onclick = () => setEditing(null);
 
   // Show newly chosen photos in the box straight away
@@ -178,7 +187,7 @@
         if (text) el.textContent = text;
         return el;
       };
-      add("span", li, [p.name, p.location, p.status, p.date?.split("-").reverse().join("/")].filter(Boolean).join(" – "));
+      add("span", li, [p.name, p.location, p.status, p.status === "Completed & Opened" ? p.date?.split("-").reverse().join("/") : ""].filter(Boolean).join(" – "));
       const view = add("button", li, "View");
       const edit = add("button", li, "Edit");
       const del = add("button", li, "Delete");
@@ -205,6 +214,7 @@
         $("plocation").value = p.location;
         $("pstatus").value = p.status || "";
         $("pdate").value = p.date || "";
+        toggleDate();
         $("pdesc").value = p.description;
         $("message").textContent = "Change the details, then tap Update project. Tap ✕ to remove a photo, or Add photos for more.";
         $("title").scrollIntoView();
@@ -273,7 +283,7 @@
         location: $("plocation").value.trim(),
         description: $("pdesc").value.trim(),
         status: $("pstatus").value,
-        date: $("pdate").value
+        date: $("pstatus").value === "Completed & Opened" ? $("pdate").value : ""
       };
       // Older projects have bigger photos: make them smaller if the record would be too large
       const tooBig = kept.join("").length > 900000;
