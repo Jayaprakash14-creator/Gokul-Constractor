@@ -64,17 +64,17 @@
       });
       if (p.date && p.status === "Completed & Opened") {
         const line = $("status").appendChild(document.createElement("div"));
-        line.style.cssText = "display:block;margin:12px auto 16px;max-width:340px;padding:12px 14px;text-align:center;color:#ffe3a3;border:3px double #d4aa55;border-radius:14px;background:linear-gradient(135deg,#1b3356,#0b1b30);box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 14px rgba(212,170,85,.25)";
-        const party = line.appendChild(document.createElement("img"));
-        party.src = "assets/images/celebrate.gif";
-        party.alt = "";
-        party.style.cssText = "display:block;width:100%;height:110px !important;object-fit:cover !important;transform:none !important;mix-blend-mode:screen";
+        line.style.cssText = "display:block;margin:12px auto 16px;max-width:340px;padding:12px 14px;text-align:center;color:#ffe3a3;border:3px double #d4aa55;border-radius:14px;min-height:120px;background:linear-gradient(rgba(5,14,30,.35),rgba(5,14,30,.35)),url('assets/images/celebrate.gif') center / cover no-repeat #0b1b30;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 14px rgba(212,170,85,.25)";
         const label = line.appendChild(document.createElement("span"));
         label.textContent = "Completed and Opened on";
-        label.style.cssText = "display:block;font-size:13px;letter-spacing:.5px";
+        label.style.cssText = "display:block;margin-top:18px;font-size:19px;font-weight:900;letter-spacing:.5px;text-shadow:0 2px 4px #000,0 0 10px #000";
         const day = line.appendChild(document.createElement("strong"));
         day.textContent = "✦ " + p.date.split("-").reverse().join("/") + " ✦";
-        day.style.cssText = "display:block;margin-top:4px;font-size:20px;color:#fff";
+        day.style.cssText = "display:block;margin-top:8px;font-size:26px;font-weight:900;text-shadow:0 2px 4px #000,0 0 10px #000";
+        // The words shine through different colours
+        [label, day].forEach((el, i) => el.animate(
+          ["#ffd700", "#ff6ec7", "#40e0ff", "#7cff6b", "#ff9f43", "#ffd700"].map(color => ({ color })),
+          { duration: 4000, iterations: Infinity, delay: i * -1600 }));
         $("status").hidden = false;
       }
       $("desc").textContent = p.description || "";
