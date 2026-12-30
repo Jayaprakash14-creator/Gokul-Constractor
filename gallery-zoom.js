@@ -74,7 +74,12 @@
     if (a === "in") { scale += 0.5; draw(); }
     if (a === "out") { scale -= 0.5; draw(); }
   });
-  img.addEventListener("dblclick", e => zoomAt(scale > 1 ? 1 : 2.5, e.clientX, e.clientY));
+  // Click or tap a spot to zoom in there. At full zoom, the next click resets.
+  let down = null, moved = false;
+  img.style.cursor = "zoom-in";
+  img.addEventListener("click", e => {
+    if (!moved) zoomAt(scale >= 5 ? 1 : scale + 1, e.clientX, e.clientY);
+  });
   view.addEventListener("wheel", e => {
     e.preventDefault();
     zoomAt(scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY);
@@ -83,11 +88,14 @@
   // Pinch with two fingers, drag with one
   img.addEventListener("pointerdown", e => {
     img.setPointerCapture(e.pointerId);
+    if (!points.size) { down = { x: e.clientX, y: e.clientY }; moved = false; }
+    else moved = true; // two fingers: a pinch, not a tap
     points.set(e.pointerId, { x: e.clientX, y: e.clientY });
   });
   img.addEventListener("pointermove", e => {
     const old = points.get(e.pointerId);
     if (!old) return;
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) moved = true; // a drag, not a click
     const other = [...points].find(([id]) => id !== e.pointerId)?.[1];
     if (other) {
       const before = Math.hypot(old.x - other.x, old.y - other.y);
