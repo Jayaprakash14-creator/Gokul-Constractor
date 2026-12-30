@@ -28,6 +28,17 @@
     y = Math.min(my, Math.max(-my, y));
     img.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
   }
+  // Zoom so that the spot under the cursor or finger stays where it is
+  function zoomAt(next, cx, cy) {
+    next = Math.min(5, Math.max(1, next));
+    const r = view.getBoundingClientRect();
+    const px = cx - r.left - r.width / 2;
+    const py = cy - r.top - r.height / 2;
+    x = px - (px - x) * next / scale;
+    y = py - (py - y) * next / scale;
+    scale = next;
+    draw();
+  }
   const reset = () => { scale = 1; x = y = 0; points.clear(); draw(); };
 
   let photos = [], index = 0;
@@ -63,11 +74,10 @@
     if (a === "in") { scale += 0.5; draw(); }
     if (a === "out") { scale -= 0.5; draw(); }
   });
-  img.addEventListener("dblclick", () => { scale = scale > 1 ? 1 : 2.5; draw(); });
+  img.addEventListener("dblclick", e => zoomAt(scale > 1 ? 1 : 2.5, e.clientX, e.clientY));
   view.addEventListener("wheel", e => {
     e.preventDefault();
-    scale *= e.deltaY < 0 ? 1.15 : 1 / 1.15;
-    draw();
+    zoomAt(scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY);
   }, { passive: false });
 
   // Pinch with two fingers, drag with one
@@ -82,7 +92,12 @@
     if (other) {
       const before = Math.hypot(old.x - other.x, old.y - other.y);
       const after = Math.hypot(e.clientX - other.x, e.clientY - other.y);
-      if (before) scale *= after / before;
+      if (before) {
+        // zoom around the middle of the two fingers, and follow them if they move
+        x += (e.clientX - old.x) / 2;
+        y += (e.clientY - old.y) / 2;
+        zoomAt(scale * after / before, (e.clientX + other.x) / 2, (e.clientY + other.y) / 2);
+      }
     } else {
       x += e.clientX - old.x;
       y += e.clientY - old.y;
