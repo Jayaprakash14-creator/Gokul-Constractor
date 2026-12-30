@@ -58,9 +58,20 @@
         $("status").hidden = false;
       }
       (p.photos || []).forEach(src => {
-        const img = $("photos").appendChild(document.createElement("img"));
+        // The frame keeps the enlarged photo inside its own space
+        const frame = $("photos").appendChild(document.createElement("div"));
+        frame.style.cssText = "overflow:hidden;border-radius:10px";
+        const img = frame.appendChild(document.createElement("img"));
         img.src = src;
         img.alt = p.name;
+        // With a mouse, the photo enlarges at the spot under the cursor
+        img.addEventListener("pointermove", e => {
+          if (e.pointerType !== "mouse") return;
+          const r = frame.getBoundingClientRect();
+          img.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`;
+          img.style.transform = "scale(2.5)";
+        });
+        img.addEventListener("pointerleave", () => img.style.transform = "");
       });
       if (p.date && p.status === "Completed & Opened") {
         const line = $("status").appendChild(document.createElement("div"));
@@ -93,7 +104,7 @@
     $("desc").textContent = err.message;
   }
 </script>
-<script src="gallery-zoom.js"></script>
+<script src="gallery-zoom.js?v=2"></script>
 <script src="transition.js"></script>
 <script src="lang.js"></script>
 </body>
